@@ -5,7 +5,7 @@ import VaultItem from '@/models/VaultItem';
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getServerSession();
@@ -15,12 +15,13 @@ export async function DELETE(
 
     await dbConnect();
 
-    const item = await VaultItem.findById(params.id);
+    const { id } = await params;
+    const item = await VaultItem.findById(id);
     if (!item || item.userId !== session.user.email) {
       return NextResponse.json({ error: 'Item not found' }, { status: 404 });
     }
 
-    await VaultItem.findByIdAndDelete(params.id);
+    await VaultItem.findByIdAndDelete(id);
 
     return NextResponse.json({ message: 'Item deleted' });
   } catch (error) {
